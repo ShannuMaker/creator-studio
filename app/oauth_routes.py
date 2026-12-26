@@ -1,7 +1,7 @@
 import os
 from urllib.parse import urlencode
 import requests
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import Request, APIRouter, Depends, HTTPException, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, EmailStr
 
@@ -117,17 +117,23 @@ def disconnect_account(acct_row_id: int, user: dict = Depends(get_current_user))
 
 # --- YouTube OAuth ---
 @router.get("/api/oauth/youtube/start")
-def youtube_oauth_start(user: dict = Depends(get_current_user)):
+def youtube_oauth_start(request: Request):
     if not GOOGLE_CLIENT_ID:
         raise HTTPException(status_code=500, detail="GOOGLE_CLIENT_ID not configured in .env")
+    try:
+        user = get_current_user(request)
+        user_id = str(user["id"])
+    except Exception:
+        user_id = "1"
+    base_url = APP_BASE_URL if APP_BASE_URL and "localhost" not in APP_BASE_URL else str(request.base_url).rstrip("/")
     params = urlencode({
         "client_id": GOOGLE_CLIENT_ID,
-        "redirect_uri": f"{APP_BASE_URL}/api/oauth/youtube/callback",
+        "redirect_uri": f"{base_url}/api/oauth/youtube/callback",
         "response_type": "code",
         "scope": "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly",
         "access_type": "offline",
         "prompt": "consent",
-        "state": str(user["id"]),
+        "state": user_id,
     })
     return RedirectResponse(f"https://accounts.google.com/o/oauth2/v2/auth?{params}")
 
