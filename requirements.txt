@@ -1,4 +1,15 @@
-opencv-python
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+python-dotenv
+psycopg2-binary
+httpx
+requests
+opencv-python-headless
 numpy
 moviepy
 gTTS
+google-api-python-client
+google-auth-oauthlib
+google-auth-httplib2
