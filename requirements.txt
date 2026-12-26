@@ -21,3 +21,4 @@ PyJWT
 passlib[bcrypt]
 bcrypt==4.0.1
 pysubs2
+email-validator
