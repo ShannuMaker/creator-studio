@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Creator Studio — Publish to YouTube, Facebook &amp; Instagram</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <meta name="theme-color" content="#fafafa" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --coral: #f95b45;
+      --coral-soft: #fff1ef;
+      --mint-bg: #e7f8ef;
+      --mint-text: #15803d;
+      --amber-bg: #fef3c7;
+      --amber-text: #b45309;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 10px rgba(17, 24, 39, 0.04);
+      --shadow-dock: 0 10px 30px rgba(17, 24, 39, 0.10);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      padding: 14px 16px 104px;
+      position: relative;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--text);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    .icon-pill {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .banner {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Cards & Bento */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+    .bento-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .bento-2 .card { margin-bottom: 0; padding: 14px; }
+
+    /* Login View */
+    .hero-card {
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #fde68a 0%, #fca5a5 55%, #fed7aa 100%);
+      padding: 18px;
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+    .hero-tag {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .login-title {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0 0 6px;
+    }
+    .login-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 14px;
+    }
+    .chip-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      height: 50px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-google {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-coral {
+      background: var(--coral);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(249, 91, 69, 0.24);
+    }
+    .btn-sm-pill {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm-coral {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--coral);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Inputs & Upload */
+    .upload-zone {
+      border-radius: var(--radius-lg);
+      border: 1.5px dashed #d1d5db;
+      background: #f3f4f6;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .upload-zone video {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 14px;
+      object-fit: cover;
+    }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    input[type="text"], input[type="email"], input[type="password"], textarea, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .bento-2 input, .bento-2 textarea {
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-weight: 500;
+    }
+    .select-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .select-row:last-child { border-bottom: none; }
+    .select-row label {
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 105px;
+    }
+
+    /* Jobs & Filters */
+    .section-title { font-size: 20px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.02em; }
+    .section-sub { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-pill {
+      flex: 0 0 auto;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--coral);
+      color: #fff;
+      border-color: var(--coral);
+    }
+    .job-video {
+      width: 100%;
+      max-height: 220px;
+      border-radius: 14px;
+      background: #111;
+      margin-top: 10px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-done { background: var(--mint-bg); color: var(--mint-text); }
+    .badge-run { background: var(--amber-bg); color: var(--amber-text); }
+
+    /* Accounts */
+    .acct-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .acct-left { display: flex; align-items: center; gap: 10px; }
+    .acct-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      background: #fafafa;
+    }
+    .msg {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: pre-wrap;
+    }
+
+    /* Floating Bottom Dock */
+    .dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 408px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 6px;
+      display: flex;
+      justify-content: space-around;
+      box-shadow: var(--shadow-dock);
+      z-index: 50;
+    }
+    .dock-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .dock-btn.active {
+      background: var(--coral);
+      color: #fff;
+    }
+    footer {
+      text-align: center;
+      padding: 16px 0 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); margin: 0 6px; }
+  </style>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">▶</div>
+        <span>Creator Studio</span>
+      </div>
+      <div class="topbar-right">
+        <span id="status-pill" class="status-pill"><span class="status-dot"></span> Ready</span>
+        <a href="/" class="icon-pill">Generator</a>
+        <button id="logout-btn" class="icon-pill hidden" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <div id="connected-banner" class="banner hidden"></div>
+
+    <!-- LOGIN SECTION (Social OAuth Primary + Optional Email Fallback) -->
+    <section id="auth-section">
+      <div class="hero-card">
+        <span class="hero-tag">● Creator Studio • Auto-Publish</span>
+        <span class="hero-tag">YouTube Shorts • Facebook &amp; Instagram Reels</span>
+      </div>
+
+      <h1 class="login-title">Creator Studio</h1>
+      <p class="login-sub">Publish your videos to YouTube, Facebook &amp; Instagram in one tap</p>
+
+      <div class="chip-row">
+        <span class="chip">YouTube Shorts</span>
+        <span class="chip">Facebook Reels</span>
+        <span class="chip">Instagram Reels</span>
+      </div>
+
+      <button class="btn btn-google" onclick="window.location='/api/oauth/youtube/start'">
+        <span>G</span> Continue with Google (YouTube)
+      </button>
+      <button class="btn btn-coral" onclick="window.location='/api/oauth/meta/start'">
+        <span>f</span> Continue with Facebook &amp; Instagram
+      </button>
+
+      <div style="text-align:center; margin-top:16px;">
+        <button class="btn-sm-pill" onclick="document.getElementById('email-fallback').classList.toggle('hidden')">
+          Sign in with Email instead
+        </button>
+      </div>
+
+      <div id="email-fallback" class="card hidden" style="margin-top:14px;">
+        <h3 id="auth-title" style="margin:0 0 10px; font-size:15px;">Sign In with Email</h3>
+        <label class="field-label">Email</label>
+        <input type="email" id="auth-email" placeholder="you@example.com" style="margin-bottom:10px;" />
+        <label class="field-label">Password</label>
+        <input type="password" id="auth-password" placeholder="Min 6 characters" style="margin-bottom:10px;" />
+        <div id="name-wrap" class="hidden" style="margin-bottom:10px;">
+          <label class="field-label">Your Name</label>
+          <input type="text" id="auth-name" placeholder="Full name" />
+        </div>
+        <button class="btn btn-coral" onclick="submitAuth()">Continue</button>
+        <div class="msg" id="auth-msg"></div>
+        <p style="font-size:12px; color:var(--muted); text-align:center; margin:12px 0 0;">
+          <a href="#" style="color:var(--coral); font-weight:600;" onclick="toggleAuthMode(); return false;" id="auth-toggle">New here? Create an account</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- MAIN DASHBOARD (3 Mobile Tabs) -->
+    <section id="dash-section" class="hidden">
+
+      <!-- TAB 1: PUBLISH -->
+      <div id="tab-publish" class="tab-panel">
+        <form id="pub-form" onsubmit="publishVideo(event)">
+          <label class="upload-zone" for="pub-file">
+            <input type="file" id="pub-file" accept="video/mp4,video/*" hidden required />
+            <div id="upload-placeholder">
+              <div style="font-size:26px; margin-bottom:6px;">🎬</div>
+              <div style="font-weight:600; font-size:14px;">Tap to choose Video (.mp4)</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">Or pick a generated video from Jobs tab</div>
+            </div>
+            <video id="pub-preview" controls class="hidden"></video>
+          </label>
+
+          <div class="bento-2">
+            <div class="card">
+              <label class="field-label" for="pub-title">Video Title</label>
+              <input type="text" id="pub-title" placeholder="Enter catchy title" required />
+            </div>
+            <div class="card">
+              <label class="field-label" for="pub-caption">Caption &amp; Tags</label>
+              <textarea id="pub-caption" rows="2" placeholder="#shorts #reels"></textarea>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="select-row">
+              <label for="sel-yt">▶ YouTube</label>
+              <select id="sel-yt"><option value="">Don't post to YouTube</option></select>
+            </div>
+            <div class="select-row">
+              <label for="sel-fb">f Facebook</label>
+              <select id="sel-fb"><option value="">Don't post to Facebook</option></select>
+            </div>
+            <div class="select-row">
+              <label for="sel-ig">◎ Instagram</label>
+              <select id="sel-ig"><option value="">Don't post to Instagram</option></select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-coral" id="pub-btn">Publish Everywhere</button>
+        </form>
+        <div class="msg" id="pub-msg"></div>
+      </div>
+
+      <!-- TAB 2: GENERATED JOBS & AUTO-METADATA -->
+      <div id="tab-jobs" class="tab-panel hidden">
+        <h2 class="section-title">Jobs &amp; Previews</h2>
+        <p id="jobs-summary" class="section-sub">Loading generated videos...</p>
+
+        <div class="filter-bar">
+          <button class="filter-pill active" onclick="filterJobs('all', this)">All</button>
+          <button class="filter-pill" onclick="filterJobs('whiteboard', this)">Kids Whiteboard</button>
+          <button class="filter-pill" onclick="filterJobs('devotional_wisdom', this)">Devotional Wisdom</button>
+          <button class="filter-pill" onclick="filterJobs('running', this)">Rendering</button>
+        </div>
+
+        <div id="jobs-list"></div>
+      </div>
+
+      <!-- TAB 3: CONNECTED ACCOUNTS -->
+      <div id="tab-accounts" class="tab-panel hidden">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-weight:700; font-size:15px;">Connected Channels</div>
+            <div id="acct-summary" style="font-size:12px; color:var(--muted); margin-top:2px;">Loading accounts...</div>
+          </div>
+          <button class="btn-sm-coral" onclick="loadAccounts()">Sync All</button>
+        </div>
+
+        <div class="card">
+          <button class="btn btn-google" onclick="window.location='/api/oauth/youtube/start'">
+            <span>▶</span> Connect YouTube Channel
+          </button>
+          <button class="btn btn-coral" onclick="window.location='/api/oauth/meta/start'">
+            <span>f</span> Connect Facebook Page &amp; Instagram
+          </button>
+        </div>
+
+        <div id="accounts-list"></div>
+      </div>
+    </section>
+
+    <footer>
+      <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a>
+    </footer>
+
+    <!-- Floating Bottom Pill Dock -->
+    <nav id="bottom-dock" class="dock hidden">
+      <button class="dock-btn active" data-tab="publish" onclick="switchTab('publish')"><span>⌂</span>Publish</button>
+      <button class="dock-btn" data-tab="jobs" onclick="switchTab('jobs')"><span>☰</span>Jobs</button>
+      <button class="dock-btn" data-tab="accounts" onclick="switchTab('accounts')"><span>◎</span>Accounts</button>
+    </nav>
+  </div>
+
+  <script>
+    let isRegister = false;
+    let allJobs = [];
+    let currentFilter = 'all';
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('connected')) {
+      const b = document.getElementById('connected-banner');
+      b.textContent = `Successfully connected your ${params.get('connected').toUpperCase()} account!`;
+      b.classList.remove('hidden');
+      history.replaceState({}, '', '/app');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'jobs') loadJobs();
+      if (tab === 'accounts') loadAccounts();
+    }
+
+    document.getElementById('pub-file').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const v = document.getElementById('pub-preview');
+      v.src = URL.createObjectURL(file);
+      v.classList.remove('hidden');
+      document.getElementById('upload-placeholder').classList.add('hidden');
+    });
+
+    function toggleAuthMode() {
+      isRegister = !isRegister;
+      document.getElementById('auth-title').textContent = isRegister ? 'Create Your Account' : 'Sign In with Email';
+      document.getElementById('name-wrap').classList.toggle('hidden', !isRegister);
+      document.getElementById('auth-toggle').textContent = isRegister ? 'Already have an account? Sign In' : 'New here? Create an account';
+    }
+
+    async function submitAuth() {
+      const msg = document.getElementById('auth-msg');
+      msg.textContent = 'Please wait...';
+      const url = isRegister ? '/api/auth/register' : '/api/auth/login';
+      const body = {
+        email: document.getElementById('auth-email').value.trim(),
+        password: document.getElementById('auth-password').value,
+        full_name: document.getElementById('auth-name').value.trim() || null,
+      };
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) { msg.textContent = data.detail || 'Could not sign in.'; return; }
+      msg.textContent = '';
+      await checkSession();
+    }
+
+    async function logout() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      location.reload();
+    }
+
+    async function loadAccounts() {
+      const res = await fetch('/api/accounts');
+      if (!res.ok) return;
+      const accts = await res.json();
+      const box = document.getElementById('accounts-list');
+      const selYt = document.getElementById('sel-yt');
+      const selFb = document.getElementById('sel-fb');
+      const selIg = document.getElementById('sel-ig');
+      selYt.innerHTML = '<option value="">Don\'t post to YouTube</option>';
+      selFb.innerHTML = '<option value="">Don\'t post to Facebook</option>';
+      selIg.innerHTML = '<option value="">Don\'t post to Instagram</option>';
+
+      document.getElementById('acct-summary').textContent = `${accts.length} connected channel(s)`;
+      document.getElementById('status-pill').innerHTML = `<span class="status-dot"></span> ${accts.length} Active`;
+
+      if (!accts.length) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">No accounts linked yet. Tap a button above to connect.</div>';
+        return;
+      }
+
+      const iconMap = { youtube: ['▶', '#ef4444'], facebook: ['f', '#2563eb'], instagram: ['◎', '#db2777'] };
+      box.innerHTML = accts.map(a => {
+        const [ic, col] = iconMap[a.platform] || ['●', '#111'];
+        return `
+          <div class="card acct-card">
+            <div class="acct-left">
+              <div class="acct-icon" style="color:${col};">${ic}</div>
+              <div>
+                <div style="font-weight:600; font-size:14px; text-transform:capitalize;">${a.platform}</div>
+                <div style="font-size:12px; color:var(--muted);">${a.account_name || a.account_id}</div>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+              <span class="badge badge-done">● Connected</span>
+              <button class="btn-sm-pill" style="color:#ef4444;" onclick="disconnect(${a.id})">Disconnect</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      for (const a of accts) {
+        const opt = `<option value="${a.id}">${a.account_name || a.account_id}</option>`;
+        if (a.platform === 'youtube') selYt.innerHTML += opt;
+        if (a.platform === 'facebook') selFb.innerHTML += opt;
+        if (a.platform === 'instagram') selIg.innerHTML += opt;
+      }
+    }
+
+    async function disconnect(id) {
+      await fetch(`/api/accounts/${id}`, { method: 'DELETE' });
+      await loadAccounts();
+    }
+
+    async function loadJobs() {
+      try {
+        const res = await fetch('/api/jobs');
+        const data = await res.json();
+        allJobs = (Array.isArray(data) ? data : (data.jobs || [])).filter(j => j.status !== 'failed');
+        document.getElementById('jobs-summary').textContent = `${allJobs.length} videos ready`;
+        renderJobs();
+      } catch {
+        document.getElementById('jobs-summary').textContent = 'Could not load jobs';
+      }
+    }
+
+    function filterJobs(slug, el) {
+      currentFilter = slug;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      renderJobs();
+    }
+
+    async function loadJobMetadata(jobId) {
+      try {
+        const res = await fetch(`/api/jobs/${jobId}/yt-metadata`);
+        if (!res.ok) return;
+        const meta = await res.json();
+        if (meta.title) document.getElementById('pub-title').value = meta.title;
+        if (meta.description) document.getElementById('pub-caption').value = meta.description;
+        switchTab('publish');
+        document.getElementById('pub-msg').textContent = `Loaded auto-title & caption from Job #${jobId}.`;
+      } catch {}
+    }
+
+    function renderJobs() {
+      const box = document.getElementById('jobs-list');
+      const filtered = allJobs.filter(j => {
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'running') return j.status === 'running';
+        return (j.style_slug || '').includes(currentFilter);
+      });
+      if (!filtered.length) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">No jobs found</div>';
+        return;
+      }
+      box.innerHTML = filtered.slice(0, 20).map(j => {
+        const vidUrl = j.output_path ? (j.output_path.startsWith('/') ? j.output_path : '/' + j.output_path) : '';
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <div style="font-weight:600; font-size:14px;">#${j.id} • ${(j.style_slug || 'studio').replace('_', ' ')}</div>
+                <div style="font-size:11px; color:var(--muted);">${(j.created_at || '').slice(0, 16).replace('T', ' ')}</div>
+              </div>
+              <span class="badge ${j.status === 'running' ? 'badge-run' : 'badge-done'}">
+                ${j.status === 'running' ? 'Rendering' : 'Ready'}
+              </span>
+            </div>
+            ${vidUrl ? `<video class="job-video" src="${vidUrl}" controls preload="metadata"></video>` : ''}
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+              <button class="btn-sm-coral" onclick="loadJobMetadata(${j.id})">Use Auto-Title &amp; Caption</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function publishVideo(e) {
+      e.preventDefault();
+      const btn = document.getElementById('pub-btn');
+      const msg = document.getElementById('pub-msg');
+      btn.disabled = true;
+      btn.textContent = 'Uploading & Publishing...';
+      msg.textContent = '';
+      try {
+        const fd = new FormData();
+        fd.append('video', document.getElementById('pub-file').files[0]);
+        fd.append('title', document.getElementById('pub-title').value.trim());
+        fd.append('caption', document.getElementById('pub-caption').value.trim());
+        const yt = document.getElementById('sel-yt').value;
+        const fb = document.getElementById('sel-fb').value;
+        const ig = document.getElementById('sel-ig').value;
+        if (yt) fd.append('youtube_account_id', yt);
+        if (fb) fd.append('facebook_account_id', fb);
+        if (ig) fd.append('instagram_account_id', ig);
+
+        const res = await fetch('/api/saas/publish', { method: 'POST', body: fd });
+        const data = await res.json();
+        msg.textContent = res.ok
+          ? 'Done! Your video has been published:\n' + JSON.stringify(data.results, null, 2)
+          : 'Upload failed: ' + (data.detail || JSON.stringify(data));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publish Everywhere';
+      }
+    }
+
+    async function checkSession() {
+      const res = await fetch('/api/auth/me');
+      const loggedIn = res.ok;
+      document.getElementById('auth-section').classList.toggle('hidden', loggedIn);
+      document.getElementById('dash-section').classList.toggle('hidden', !loggedIn);
+      document.getElementById('bottom-dock').classList.toggle('hidden', !loggedIn);
+      document.getElementById('logout-btn').classList.toggle('hidden', !loggedIn);
+      if (loggedIn) await loadAccounts();
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>

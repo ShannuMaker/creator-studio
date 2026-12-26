@@ -1,0 +1,2 @@
+0 4 * * * /home/shanmukh-rao/kids_whiteboard/run_daily_cron.sh
+15 6 * * * cd /home/shanmukh-rao/kids_whiteboard && /home/shanmukh-rao/kids_whiteboard/venv/bin/python scripts/daily_devotional_cron.py >> /home/shanmukh-rao/kids_whiteboard/output/devotional_cron.log 2>&1

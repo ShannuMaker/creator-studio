@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meta Reels Manager — Kids & Devotion</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    label { display: block; font-size: 0.85rem; color: #94a3b8; margin: 8px 0 4px; }
+    input { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; }
+    button { margin-top: 12px; padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; background: #3b82f6; color: #fff; }
+    button.ig { background: #db2777; }
+    button.both { background: #10b981; }
+    button.done { background: #334155; color: #cbd5e1; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status { font-size: 0.8rem; color: #94a3b8; margin-top: 8px; white-space: pre-wrap; }
+    .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    select { padding: 6px 10px; border-radius: 6px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
+    table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #334155; text-align: left; font-size: 0.88rem; }
+    th { background: #0b1120; color: #94a3b8; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge.kids { background: #1d4ed8; color: #fff; }
+    .badge.devotional { background: #b45309; color: #fff; }
+    .badge.ok { background: #065f46; color: #a7f3d0; }
+    .badge.no { background: #334155; color: #94a3b8; }
+    .sub { display: block; font-size: 0.75rem; color: #94a3b8; margin-top: 3px; }
+    .actions button { margin: 0 4px 0 0; padding: 6px 10px; font-size: 0.8rem; }
+  </style>
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#0b1120">
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js");
+    }
+  </script>
+</head>
+<body>
+  <h1>Meta Reels Manager (Makerkids &amp; Makerdevotion)</h1>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Makerkids Tokens (<code>kids</code>)</h2>
+      <div class="status" id="kids-meta-info">Loading...</div>
+      <label>User Access Token (auto-fetches Page ID &amp; Token)</label>
+      <input type="password" id="kids-user-token" placeholder="Paste Graph API Explorer User Token" />
+      <label>Instagram Business User ID (optional)</label>
+      <input type="text" id="kids-ig-id" placeholder="Auto-filled if linked to FB Page" />
+      <label>Instagram Access Token (optional, defaults to FB Page Token)</label>
+      <input type="password" id="kids-ig-token" placeholder="Leave blank to reuse FB token" />
+      <button onclick="saveCreds('kids')">Save Kids Tokens</button>
+      <div class="status" id="kids-save-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Makerdevotion Tokens (<code>devotional</code>)</h2>
+      <div class="status" id="devotional-meta-info">Loading...</div>
+      <label>User Access Token (auto-fetches Page ID &amp; Token)</label>
+      <input type="password" id="devotional-user-token" placeholder="Paste Graph API Explorer User Token" />
+      <label>Instagram Business User ID (optional)</label>
+      <input type="text" id="devotional-ig-id" placeholder="Auto-filled if linked to FB Page" />
+      <label>Instagram Access Token (optional, defaults to FB Page Token)</label>
+      <input type="password" id="devotional-ig-token" placeholder="Leave blank to reuse FB token" />
+      <button onclick="saveCreds('devotional')">Save Devotion Tokens</button>
+      <div class="status" id="devotional-save-msg"></div>
+    </div>
+  </div>
+
+  <h2>Completed Jobs — Upload &amp; Sync Status</h2>
+  <div class="toolbar">
+    <label for="filter-mode" style="margin:0;">Show:</label>
+    <select id="filter-mode" onchange="renderJobs()">
+      <option value="all">All jobs</option>
+      <option value="fb_missing">Not on FB</option>
+      <option value="yt_only_not_fb">On YouTube, NOT on FB</option>
+      <option value="ig_missing">Not on IG</option>
+    </select>
+    <button style="margin-top:0;" onclick="loadJobs()">Refresh</button>
+    <span class="status" id="summary-counts" style="margin:0;"></span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Job ID</th>
+        <th>Style</th>
+        <th>Route</th>
+        <th>YouTube</th>
+        <th>FB Reel</th>
+        <th>IG Reel</th>
+        <th>Upload Actions</th>
+      </tr>
+    </thead>
+    <tbody id="jobs-body">
+      <tr><td colspan="7">Loading jobs...</td></tr>
+    </tbody>
+  </table>
+
+  <script>
+    let allJobs = [];
+
+    async function loadCreds() {
+      const res = await fetch('/api/meta/credentials');
+      const data = await res.json();
+      for (const target of ['kids', 'devotional']) {
+        const c = data[target];
+        document.getElementById(`${target}-meta-info`).textContent =
+          `FB Page: ${c.fb_page_name || '—'} (${c.fb_page_id || 'not set'}) | FB Token: ${c.fb_token_set ? c.fb_token_masked : 'MISSING'}\n` +
+          `IG User ID: ${c.ig_user_id || 'not set'} | IG Token: ${c.ig_token_set ? c.ig_token_masked : 'MISSING'}`;
+      }
+    }
+
+    async function saveCreds(target) {
+      const msg = document.getElementById(`${target}-save-msg`);
+      msg.textContent = 'Saving...';
+      const payload = {
+        user_token: document.getElementById(`${target}-user-token`).value.trim() || null,
+        ig_user_id: document.getElementById(`${target}-ig-id`).value.trim() || null,
+        ig_access_token: document.getElementById(`${target}-ig-token`).value.trim() || null,
+      };
+      const res = await fetch(`/api/meta/credentials/${target}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const body = await res.json();
+      if (res.ok) {
+        msg.textContent = `Saved! Page: ${body.fb_page_name} (${body.fb_page_id})`;
+        document.getElementById(`${target}-user-token`).value = '';
+        await loadCreds();
+      } else {
+        msg.textContent = `Error: ${body.detail || JSON.stringify(body)}`;
+      }
+    }
+
+    async function publishJob(jobId, target, publishFb, publishIg, btn) {
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+      try {
+        const res = await fetch(`/api/meta/jobs/${jobId}/publish-reel`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ publish_fb: publishFb, publish_ig: publishIg, target }),
+        });
+        const body = await res.json();
+        if (!res.ok) {
+          alert(`Job #${jobId} failed: ${body.detail || JSON.stringify(body)}`);
+        } else {
+          await loadJobs();
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    }
+
+    function renderJobs() {
+      const mode = document.getElementById('filter-mode').value;
+      const ytCount = allJobs.filter(j => !!j.youtube_video_id).length;
+      const fbCount = allJobs.filter(j => !!j.fb_reel_id).length;
+      const igCount = allJobs.filter(j => !!j.ig_reel_id).length;
+      document.getElementById('summary-counts').textContent =
+        `Showing ${allJobs.length} jobs — YT: ${ytCount} | FB: ${fbCount} | IG: ${igCount}`;
+
+      const rows = allJobs.filter(j => {
+        if (mode === 'fb_missing') return !j.fb_reel_id;
+        if (mode === 'yt_only_not_fb') return !!j.youtube_video_id && !j.fb_reel_id;
+        if (mode === 'ig_missing') return !j.ig_reel_id;
+        return true;
+      });
+
+      const tbody = document.getElementById('jobs-body');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7">No jobs match this filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(j => {
+        const ytHtml = j.youtube_video_id
+          ? `<span class="badge ok">Uploaded</span><span class="sub"><code>${j.youtube_video_id}</code></span>`
+          : `<span class="badge no">Not uploaded</span>`;
+        const fbHtml = j.fb_reel_id
+          ? `<span class="badge ok">Uploaded</span><span class="sub"><code>${j.fb_reel_id}</code></span>`
+          : `<span class="badge no">Pending</span>`;
+        const igHtml = j.ig_reel_id
+          ? `<span class="badge ok">Uploaded</span><span class="sub"><code>${j.ig_reel_id}</code></span>`
+          : `<span class="badge no">Pending</span>`;
+
+        return `
+          <tr>
+            <td>#${j.id}</td>
+            <td>${j.style_slug || ''}</td>
+            <td><span class="badge ${j.route}">${j.route}</span></td>
+            <td>${ytHtml}</td>
+            <td>${fbHtml}</td>
+            <td>${igHtml}</td>
+            <td class="actions">
+              <button class="${j.fb_reel_id ? 'done' : ''}" onclick="publishJob(${j.id}, '${j.route}', true, false, this)">${j.fb_reel_id ? 'Re-upload FB' : 'Upload FB'}</button>
+              <button class="ig ${j.ig_reel_id ? 'done' : ''}" onclick="publishJob(${j.id}, '${j.route}', false, true, this)">${j.ig_reel_id ? 'Re-upload IG' : 'Upload IG'}</button>
+              <button class="both" onclick="publishJob(${j.id}, '${j.route}', true, true, this)">Both</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadJobs() {
+      const res = await fetch('/api/meta/jobs?limit=60');
+      allJobs = await res.json();
+      renderJobs();
+    }
+
+    loadCreds();
+    loadJobs();
+  </script>
+</body>
+</html>

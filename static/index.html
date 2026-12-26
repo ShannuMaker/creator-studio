@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Creator Studio</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <meta name="theme-color" content="#fafafa" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --coral: #f95b45;
+      --coral-soft: #fff1ef;
+      --mint-bg: #e7f8ef;
+      --mint-text: #15803d;
+      --amber-bg: #fef3c7;
+      --amber-text: #b45309;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 10px rgba(17, 24, 39, 0.04);
+      --shadow-dock: 0 10px 30px rgba(17, 24, 39, 0.10);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      padding: 14px 16px 104px;
+      position: relative;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--text);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-pill {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    /* Views */
+    .view { display: none; animation: fadeIn 0.18s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* Cards & Bento */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+    .bento-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .bento-2 .card { margin-bottom: 0; padding: 14px; }
+
+    /* Login View */
+    .hero-card {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: linear-gradient(135deg, #fde68a 0%, #fca5a5 55%, #fed7aa 100%);
+      padding: 20px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+      position: relative;
+    }
+    .hero-tag {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .hero-footer {
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      align-self: flex-start;
+    }
+    .login-title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0 0 6px;
+    }
+    .login-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 14px;
+    }
+    .chip-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      height: 52px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-google {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-coral {
+      background: var(--coral);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(249, 91, 69, 0.25);
+    }
+    .btn-sm-pill {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm-coral {
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--coral);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Upload Preview */
+    .upload-zone {
+      border-radius: var(--radius-lg);
+      border: 1.5px dashed #d1d5db;
+      background: #f3f4f6;
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+    }
+    .upload-zone video {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 14px;
+      object-fit: cover;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .field-input, .field-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      background: transparent;
+      resize: none;
+    }
+
+    /* Platform Toggle Rows */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 4px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .plat-left { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0;
+      background: #d1d5db;
+      border-radius: var(--radius-pill);
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 20px; height: 20px;
+      left: 3px; top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--coral); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Jobs & Filters */
+    .section-title { font-size: 22px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.02em; }
+    .section-sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-pill {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--coral);
+      color: #fff;
+      border-color: var(--coral);
+    }
+    .job-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .job-title { font-weight: 600; font-size: 14px; margin: 0 0 4px; }
+    .job-meta { font-size: 12px; color: var(--muted); }
+    .badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-done { background: var(--mint-bg); color: var(--mint-text); }
+    .badge-run { background: var(--amber-bg); color: var(--amber-text); }
+
+    /* Connected Accounts */
+    .acct-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .acct-left { display: flex; align-items: center; gap: 12px; }
+    .acct-icon {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+      background: #fafafa;
+    }
+    .acct-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .dashed-add {
+      width: 100%;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      border: 1.5px dashed #d1d5db;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Floating Pill Bottom Dock */
+    .dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 408px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: var(--shadow-dock);
+      z-index: 50;
+    }
+    .dock.hidden { display: none; }
+    .dock-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .dock-btn.active {
+      background: var(--coral);
+      color: #ffffff;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">▶</div>
+        <span>Creator Studio</span>
+      </div>
+      <div class="topbar-right">
+        <span id="statusPill" class="status-pill"><span class="status-dot"></span> Studio Ready</span>
+        <button class="icon-pill" onclick="switchView('login')">Account</button>
+      </div>
+    </header>
+
+    <!-- 1. LOGIN VIEW (Social OAuth Only) -->
+    <section id="view-login" class="view active">
+      <div class="hero-card">
+        <span class="hero-tag">● Creator Desk • Auto-Publish</span>
+        <span class="hero-footer">Status: Ready • YouTube, Facebook & Instagram</span>
+      </div>
+
+      <h1 class="login-title">Creator Studio</h1>
+      <p class="login-sub">Publish to YouTube, Facebook & Instagram in one tap</p>
+
+      <div class="chip-row">
+        <span class="chip">YouTube Shorts</span>
+        <span class="chip">Facebook Reels</span>
+        <span class="chip">Instagram Reels</span>
+      </div>
+
+      <button class="btn btn-google" onclick="startGoogleOAuth()">
+        <span>G</span> Continue with Google (YouTube)
+      </button>
+      <button class="btn btn-coral" onclick="startMetaOAuth()">
+        <span>f</span> Continue with Facebook & Instagram
+      </button>
+
+      <p style="text-align:center; margin-top:16px;">
+        <button class="btn-sm-pill" onclick="enterStudio()">Open Studio Dashboard →</button>
+      </p>
+    </section>
+
+    <!-- 2. DASHBOARD VIEW (Create & Publish) -->
+    <section id="view-dashboard" class="view">
+      <label class="upload-zone" id="uploadZone">
+        <input type="file" id="videoFile" accept="video/mp4,video/quicktime" hidden />
+        <div id="uploadPlaceholder">
+          <div style="font-size:28px; margin-bottom:6px;">🎬</div>
+          <div style="font-weight:600; font-size:14px;">Tap to select 9:16 video</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">MP4 / MOV up to 500MB</div>
+        </div>
+        <video id="videoPreview" controls style="display:none;"></video>
+      </label>
+
+      <div class="bento-2">
+        <div class="card">
+          <label class="field-label" for="vidTitle">Video Title</label>
+          <input id="vidTitle" class="field-input" placeholder="Devotional Wisdom Ep. 12" />
+        </div>
+        <div class="card">
+          <label class="field-label" for="vidCaption">Caption & Tags</label>
+          <textarea id="vidCaption" rows="2" class="field-textarea" placeholder="#shorts #reels"></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toggle-row">
+          <div class="plat-left"><span>▶</span> YouTube Shorts</div>
+          <label class="switch"><input type="checkbox" id="tgYT" checked /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="plat-left"><span>f</span> Facebook Reels</div>
+          <label class="switch"><input type="checkbox" id="tgFB" checked /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="plat-left"><span>◎</span> Instagram Reels</div>
+          <label class="switch"><input type="checkbox" id="tgIG" checked /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <button id="publishBtn" class="btn btn-coral" onclick="publishEverywhere()">
+        Publish Everywhere
+      </button>
+    </section>
+
+    <!-- 3. JOBS & HISTORY VIEW -->
+    <section id="view-jobs" class="view">
+      <h2 class="section-title">Jobs & History</h2>
+      <p id="jobsSummary" class="section-sub">Loading jobs...</p>
+
+      <div class="filter-bar">
+        <button class="filter-pill active" onclick="filterJobs('all', this)">All</button>
+        <button class="filter-pill" onclick="filterJobs('whiteboard', this)">Kids Whiteboard</button>
+        <button class="filter-pill" onclick="filterJobs('devotional_wisdom', this)">Devotional Wisdom</button>
+        <button class="filter-pill" onclick="filterJobs('running', this)">Rendering</button>
+      </div>
+
+      <div id="jobsList"></div>
+    </section>
+
+    <!-- 4. CONNECTED ACCOUNTS VIEW -->
+    <section id="view-accounts" class="view">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:700; font-size:16px;">Connected Channels</div>
+          <div id="acctSummary" style="font-size:12px; color:var(--muted); margin-top:2px;">Checking active channels...</div>
+        </div>
+        <button class="btn-sm-coral" onclick="loadAccounts()">Sync All</button>
+      </div>
+
+      <div class="card acct-card">
+        <div class="acct-left">
+          <div class="acct-icon" style="color:#ef4444;">▶</div>
+          <div>
+            <div style="font-weight:600; font-size:15px;">YouTube Channel</div>
+            <div id="ytHandle" style="font-size:12px; color:var(--muted);">Not connected</div>
+          </div>
+        </div>
+        <div class="acct-right">
+          <span id="ytBadge" class="badge badge-run">Connect</span>
+          <button class="btn-sm-pill" onclick="startGoogleOAuth()">Reconnect</button>
+        </div>
+      </div>
+
+      <div class="card acct-card">
+        <div class="acct-left">
+          <div class="acct-icon" style="color:#2563eb;">f</div>
+          <div>
+            <div style="font-weight:600; font-size:15px;">Facebook Page</div>
+            <div id="fbHandle" style="font-size:12px; color:var(--muted);">Not connected</div>
+          </div>
+        </div>
+        <div class="acct-right">
+          <span id="fbBadge" class="badge badge-run">Connect</span>
+          <button class="btn-sm-pill" onclick="startMetaOAuth()">Reconnect</button>
+        </div>
+      </div>
+
+      <div class="card acct-card">
+        <div class="acct-left">
+          <div class="acct-icon" style="color:#db2777;">◎</div>
+          <div>
+            <div style="font-weight:600; font-size:15px;">Instagram Business</div>
+            <div id="igHandle" style="font-size:12px; color:var(--muted);">Not connected</div>
+          </div>
+        </div>
+        <div class="acct-right">
+          <span id="igBadge" class="badge badge-run">Connect</span>
+          <button class="btn-sm-pill" onclick="startMetaOAuth()">Reconnect</button>
+        </div>
+      </div>
+
+      <button class="dashed-add" onclick="startGoogleOAuth()">+ Add Account</button>
+    </section>
+
+    <!-- Floating Bottom Pill Dock -->
+    <nav id="bottomDock" class="dock hidden">
+      <button class="dock-btn active" data-view="dashboard" onclick="switchView('dashboard')"><span>⌂</span>Dashboard</button>
+      <button class="dock-btn" data-view="jobs" onclick="switchView('jobs')"><span>☰</span>Jobs</button>
+      <button class="dock-btn" data-view="accounts" onclick="switchView('accounts')"><span>◎</span>Accounts</button>
+    </nav>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    let allJobs = [];
+    let currentFilter = 'all';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${name}`).classList.add('active');
+      const dock = document.getElementById('bottomDock');
+      dock.classList.toggle('hidden', name === 'login');
+      document.querySelectorAll('.dock-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === name);
+      });
+      if (name === 'jobs') loadJobs();
+      if (name === 'accounts') loadAccounts();
+    }
+
+    function enterStudio() {
+      switchView('dashboard');
+      loadAccounts();
+    }
+
+    // OAuth redirects (adjust paths if your FastAPI routes use different start URLs)
+    function startGoogleOAuth() { window.location.href = '/api/oauth/youtube/start'; }
+    function startMetaOAuth() { window.location.href = '/api/oauth/meta/start'; }
+
+    // Video preview
+    document.getElementById('videoFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const vid = document.getElementById('videoPreview');
+      vid.src = URL.createObjectURL(file);
+      vid.style.display = 'block';
+      document.getElementById('uploadPlaceholder').style.display = 'none';
+    });
+
+    async function publishEverywhere() {
+      const file = document.getElementById('videoFile').files[0];
+      const title = document.getElementById('vidTitle').value.trim();
+      const caption = document.getElementById('vidCaption').value.trim();
+      if (!file) return showToast('Select a video first');
+      if (!title) return showToast('Enter a video title');
+
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('title', title);
+      fd.append('description', caption);
+      fd.append('publish_youtube', document.getElementById('tgYT').checked);
+      fd.append('publish_facebook', document.getElementById('tgFB').checked);
+      fd.append('publish_instagram', document.getElementById('tgIG').checked);
+
+      const btn = document.getElementById('publishBtn');
+      btn.disabled = true;
+      btn.textContent = 'Publishing...';
+      try {
+        const res = await fetch('/api/saas/publish', { method: 'POST', body: fd });
+        if (!res.ok) throw new Error('Publish failed');
+        showToast('Published to selected platforms!');
+        switchView('jobs');
+      } catch (err) {
+        showToast('Upload failed — check connected accounts');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publish Everywhere';
+      }
+    }
+
+    async function loadJobs() {
+      try {
+        const res = await fetch('/api/jobs');
+        const data = await res.json();
+        allJobs = (Array.isArray(data) ? data : (data.jobs || [])).filter(j => j.status !== 'failed');
+        document.getElementById('jobsSummary').textContent = `${allJobs.length} total jobs`;
+        renderJobs();
+      } catch {
+        document.getElementById('jobsSummary').textContent = 'Could not load jobs';
+      }
+    }
+
+    function filterJobs(slug, el) {
+      currentFilter = slug;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      renderJobs();
+    }
+
+    function renderJobs() {
+      const box = document.getElementById('jobsList');
+      const filtered = allJobs.filter(j => {
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'running') return j.status === 'running';
+        return (j.style_slug || '').includes(currentFilter);
+      });
+      if (!filtered.length) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">No jobs found</div>';
+        return;
+      }
+      box.innerHTML = filtered.slice(0, 30).map(j => `
+        <div class="card job-card">
+          <div>
+            <div class="job-title">#${j.id} • ${(j.style_slug || 'studio').replace('_', ' ')}</div>
+            <div class="job-meta">${(j.created_at || '').slice(0, 16).replace('T', ' ')}</div>
+          </div>
+          <span class="badge ${j.status === 'running' ? 'badge-run' : 'badge-done'}">
+            ${j.status === 'running' ? 'Rendering' : 'Published'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    async function loadAccounts() {
+      try {
+        const res = await fetch('/api/accounts');
+        if (res.status === 401) return;
+        const data = await res.json();
+        const accts = Array.isArray(data) ? data : (data.accounts || []);
+        let count = 0;
+        const setAcct = (prefix, match) => {
+          if (!match) return;
+          count++;
+          document.getElementById(`${prefix}Handle`).textContent = match.account_name || match.name || 'Connected';
+          const b = document.getElementById(`${prefix}Badge`);
+          b.textContent = '● Connected';
+          b.className = 'badge badge-done';
+        };
+        setAcct('yt', accts.find(a => (a.platform || '').includes('youtube')));
+        setAcct('fb', accts.find(a => (a.platform || '').includes('facebook')));
+        setAcct('ig', accts.find(a => (a.platform || '').includes('instagram')));
+        document.getElementById('acctSummary').textContent = `${count}/3 active and ready for publishing`;
+        document.getElementById('statusPill').innerHTML = `<span class="status-dot"></span> ${count}/3 Active`;
+      } catch {}
+    }
+
+    // Auto-enter dashboard if already authenticated
+    fetch('/api/accounts').then(r => { if (r.ok) enterStudio(); }).catch(() => {});
+  </script>
+</body>
+</html>

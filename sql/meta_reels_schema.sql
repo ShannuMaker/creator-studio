@@ -1,0 +1,3 @@
+ALTER TABLE render_jobs
+  ADD COLUMN IF NOT EXISTS fb_reel_id TEXT,
+  ADD COLUMN IF NOT EXISTS ig_reel_id TEXT;

@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kids Shorts Animation Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --coral: #f95b45;
+      --coral-soft: #fff1ef;
+      --mint-bg: #e7f8ef;
+      --mint-text: #15803d;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 10px rgba(17, 24, 39, 0.04);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding-bottom: 40px;
+    }
+
+    /* Clean Off-White Header */
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    #selectionSummary {
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 18px auto;
+      padding: 0 14px;
+    }
+
+    /* Mode Switcher Bar */
+    .container > div:first-child {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px !important;
+      scrollbar-width: none;
+    }
+
+    /* Rounded Bento Cards */
+    .controls, .status-box {
+      background: var(--surface);
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-top: 14px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Pill Buttons & Inputs */
+    button {
+      font-family: inherit;
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary,
+    .tabs button.active,
+    #dev-tab-unused.active,
+    #dev-tab-all.active,
+    #dev-tab-used.active,
+    .pagination button.active {
+      background: var(--coral) !important;
+      color: #ffffff !important;
+      border-color: var(--coral) !important;
+      box-shadow: 0 6px 16px rgba(249, 91, 69, 0.22);
+    }
+
+    select, input[type="text"], input[type="datetime-local"], textarea {
+      font-family: inherit;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border) !important;
+      background: #f9fafb !important;
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--coral) !important;
+      background: #ffffff !important;
+    }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tabs button { margin-right: 0; }
+
+    /* Image Pool Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      text-align: center;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); }
+    .card.selected {
+      border-color: var(--coral);
+      background: var(--coral-soft);
+    }
+    .card.used {
+      opacity: 0.6;
+      border-color: #fecaca;
+      cursor: not-allowed;
+    }
+    .card img {
+      width: 100%;
+      height: 140px;
+      object-fit: contain;
+      background: #fafafa;
+      border-radius: 12px;
+    }
+    .card .label {
+      font-weight: 600;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .badge-used {
+      position: absolute; top: 8px; right: 8px;
+      background: #fee2e2; color: #b91c1c;
+      font-size: 0.7rem; padding: 3px 8px;
+      border-radius: var(--radius-pill); font-weight: 700;
+    }
+    .badge-order {
+      position: absolute; top: 8px; left: 8px;
+      background: var(--coral); color: #fff;
+      width: 24px; height: 24px; line-height: 24px;
+      border-radius: 50%; font-size: 0.78rem; font-weight: 700;
+    }
+    .btn-swap {
+      position: absolute; bottom: 8px; right: 8px;
+      background: #111827; color: #fff;
+      border: none; font-size: 0.7rem;
+      padding: 4px 10px; border-radius: var(--radius-pill);
+      font-weight: 600;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 20px 0;
+      align-items: center;
+    }
+    .alert { color: #b91c1c; font-weight: 600; margin-top: 8px; font-size: 0.88rem; }
+    video { max-height: 420px; border-radius: 16px; margin-top: 10px; background: #111; }
+
+    /* Generated Job Cards */
+    #jobsList > div, #devVideoContainer > div, #cleanerJobsList > div {
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: var(--radius-lg) !important;
+      padding: 14px !important;
+      box-shadow: var(--shadow-sm);
+    }
+  </style>
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#fafafa">
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js");
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <h1>Kids YouTube Shorts Studio (9:16)</h1>
+    <div style="display:flex;align-items:center;gap:8px;"><div id="selectionSummary">Selected: 0 images</div><a href="/app" style="padding:7px 14px;border-radius:999px;background:#f95b45;color:#fff;text-decoration:none;font-size:0.8rem;font-weight:600;">Publish Studio →</a></div>
+  </header>
+
+  <div class="container">
+    <div style="display:flex;gap:10px;margin-bottom:18px;">
+      <button id="modeBtnAnim" class="btn-primary" onclick="switchStudioMode('anim')">Kids Animation Studio</button>
+      <button id="modeBtnClean" onclick="switchStudioMode('clean')">Shorts Cleaner Studio (Real-Time)</button>
+      <button id="modeBtnDev" onclick="switchStudioMode('dev')">Devotional Studio (All Ages)</button>
+    </div>
+
+    
+    <div id="devSection" style="display:none;">
+
+      <!-- Devotional Multi-Channel YouTube Bar -->
+      <div class="status-box" style="margin-top:0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong>YouTube API Setup:</strong>
+          <span id="ytChannelList-devotional" style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span style="color:#64748b;font-size:0.85rem;">No channels connected yet.</span>
+          </span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <input id="devSecretsFile" type="file" accept=".json" style="font-size:0.85rem;" />
+          <button type="button" onclick="saveDevClientSecrets()"
+            style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#f1f5f9;cursor:pointer;font-weight:600;">
+            Save client_secrets.json
+          </button>
+          <button type="button" onclick="connectMultiYoutube('devotional')" class="btn-primary">
+            Authorize YouTube
+          </button>
+        </div>
+      </div>
+
+      <!-- Devotional Brand Kit (mirrors Kids tab) -->
+      <div class="status-box" style="margin-top:12px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <strong>Brand Kit:</strong>
+          <input id="devBrandName" placeholder="@Maker_Devotion" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;width:150px;" />
+          <input id="devBrandCta" placeholder="LIKE & SUBSCRIBE!" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;width:170px;" />
+          <label style="cursor:pointer;"><input type="checkbox" id="devBrandWm" checked /> Watermark</label>
+          <label style="cursor:pointer;"><input type="checkbox" id="devBrandOutro" checked /> 2s Outro CTA</label>
+          <button id="btnSaveDevBrand" type="button" onclick="saveDevBrand()">Save Brand</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="file" id="devBrandLogoFile" accept="image/png,image/jpeg" style="max-width:210px;" />
+          <button id="btnUploadDevLogo" type="button" onclick="uploadDevBrandLogo()">Upload Logo</button>
+          <span id="devLogoStatus" style="font-size:0.85rem;font-weight:700;color:#475569;"></span>
+        </div>
+      </div>
+
+      <!-- Compact Style & Filter Bar (mirrors Kids Animation Studio) -->
+      <div class="status-box" style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label for="devStyleSelect" style="font-weight:700;">Style:</label>
+            <select id="devStyleSelect" onchange="onDevStyleChange()" style="padding:8px 12px;border-radius:6px;border:1px solid #cbd5e1;min-width:260px;">
+              <option value="devotional_wisdom">Devotional: Daily Wisdom (All Ages)</option>
+              <option value="devotional_darshan">Devotional: Peaceful Darshan (All Ages)</option>
+              <option value="devotional_symbolism">Devotional: Sacred Meaning (All Ages)</option>
+            </select>
+          </div>
+
+          <div style="display:flex;gap:8px;">
+            <button id="dev-tab-unused" type="button" class="active" onclick="setDevFilter('unused')">Unused Only</button>
+            <button id="dev-tab-all" type="button" onclick="setDevFilter('all')">All Images</button>
+            <button id="dev-tab-used" type="button" onclick="setDevFilter('used')">Already Used</button>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="devSelCount" style="font-size:0.85rem;color:#475569;">Selected: 0</span>
+            <button type="button" onclick="clearDevSelection()">Clear</button>
+            <button type="button" onclick="generateDevotionalFromSelected()" class="btn-primary">
+              Generate 9:16 Short
+            </button>
+          </div>
+        </div>
+        <div id="devAutoStatus" style="margin-top:8px;font-size:0.85rem;color:#334155;"></div>
+      </div>
+
+      <!-- Paginated Devotional Image Grid -->
+      <div id="devImageGrid" class="grid" style="margin-top:14px;"></div>
+
+      <div id="devPagination" style="display:flex;justify-content:center;align-items:center;gap:12px;margin:16px 0;">
+        <button id="devPrevBtn" type="button" onclick="changeDevPage(-1)">&larr; Previous</button>
+        <span id="devPageInfo" style="font-size:0.9rem;font-weight:600;color:#334155;">Page 1 of 1</span>
+        <button id="devNextBtn" type="button" onclick="changeDevPage(1)">Next &rarr;</button>
+      </div>
+
+      <!-- Generated Devotional Videos (mirrors Kids Generated Videos section) -->
+      <div class="status-box" style="margin-top:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h2 style="margin:0;font-size:1.2rem;">Generated Devotional Videos (Manual YouTube Upload)</h2>
+          <button type="button" onclick="if (typeof loadJobs === 'function') loadJobs();">
+            Refresh List
+          </button>
+        </div>
+        <div id="devVideoContainer" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;"></div>
+      </div>
+</div>
+
+    <div id="cleanerSection" style="display:none;">
+      <div class="status-box" style="margin-top:0;">
+        <h2 style="margin-top:0;font-size:1.2rem;">YouTube Shorts Cleaner (Real-Time Pipeline)</h2>
+        <p style="color:#475569;font-size:0.9rem;margin-top:0;">Auto-cut silence, -14 LUFS audio mastering, BGM ducking, 9:16 safe-zone crop/blur & offline Whisper captions. Max 60s / 100MB.</p>
+        <form id="cleanerForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:end;">
+          <div><label style="font-size:0.85rem;font-weight:700;display:block;margin-bottom:4px;">Raw Video (max 60s)</label><input type="file" name="video" accept="video/*" required style="width:100%;" /></div>
+          <div><label style="font-size:0.85rem;font-weight:700;display:block;margin-bottom:4px;">Optional Background Music</label><input type="file" name="bgm" accept="audio/*" style="width:100%;" /></div>
+          <div><label style="font-size:0.85rem;font-weight:700;display:block;margin-bottom:4px;">9:16 Framing</label><select name="crop_mode" style="width:100%;"><option value="crop">Center Crop (Talking Head)</option><option value="blur">Blurred Canvas (Screen Recording)</option></select></div>
+          <div><label style="font-size:0.85rem;font-weight:700;display:block;margin-bottom:4px;">Caption Style</label><select name="caption_style" style="width:100%;"><option value="bold">Bold Yellow Outline</option><option value="box">Clean Dark Box</option></select></div>
+          <div><label style="font-size:0.85rem;font-weight:700;display:block;margin-bottom:4px;">Language</label><select name="language" style="width:100%;"><option value="">Auto-Detect (EN / HI / Hinglish)</option><option value="en">English</option><option value="hi">Hindi</option><option value="te">Telugu</option><option value="ta">Tamil</option></select></div>
+          <div><button id="cleanSubmitBtn" type="submit" class="btn-primary" style="width:100%;">Clean & Export Short</button></div>
+        </form>
+        <div id="cleanerLiveBox" style="display:none;margin-top:16px;padding:14px;border-radius:10px;background:#f1f5f9;">
+          <div id="cleanerStageText" style="font-weight:700;margin-bottom:8px;"></div>
+          <div style="height:10px;background:#cbd5e1;border-radius:99px;overflow:hidden;"><div id="cleanerProgressBar" style="height:100%;width:10%;background:#2563eb;transition:width 0.4s;"></div></div>
+          <div id="cleanerResultArea" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <div class="status-box" style="margin-top:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="margin:0;">Recent Cleaned Shorts</h3>
+          <button onclick="loadCleanerJobs()">Refresh</button>
+        </div>
+        <div id="cleanerJobsList" style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;"></div>
+      </div>
+    </div>
+
+    <div id="animSection">
+    <div class="status-box" style="margin-top:0;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+      <div>
+        <strong>YouTube API Setup:</strong>
+        <span id="ytSetupStatus" style="margin-left:8px;color:#475569;">Checking...</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <input type="file" id="ytSecretsFile" accept=".json" />
+        <button onclick="saveYoutubeSecrets()">Save client_secrets.json</button>
+        <button class="btn-primary" id="ytAuthBtn" onclick="authorizeYoutube()">Authorize YouTube</button>
+      </div>
+    </div>
+
+    <div class="status-box" style="margin-top:0;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <strong>Brand Kit:</strong>
+        <input id="brandName" placeholder="@ChannelName" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;width:150px;" />
+        <input id="brandCta" placeholder="LIKE & SUBSCRIBE!" style="padding:7px;border:1px solid #cbd5e1;border-radius:6px;width:170px;" />
+        <label style="cursor:pointer;"><input type="checkbox" id="brandWm" checked /> Watermark</label>
+        <label style="cursor:pointer;"><input type="checkbox" id="brandOutro" checked /> 2s Outro CTA</label>
+        <button id="btnSaveBrand" onclick="saveBrand()">Save Brand</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="file" id="brandLogoFile" accept="image/png,image/jpeg" style="max-width:210px;" />
+        <button id="btnUploadLogo" onclick="uploadBrandLogo()">Upload Logo</button>
+        <span id="logoStatus" style="font-size:0.85rem;font-weight:700;color:#475569;"></span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div>
+        <label><strong>Style:</strong></label>
+        <select id="styleSelect"></select>
+        <div id="styleDesc" style="font-size:0.85rem;color:#475569;margin-top:4px;"></div>
+      </div>
+
+      <div class="tabs">
+        <button id="tab-unused" class="active" onclick="setFilter('unused')">Unused Only</button>
+        <button id="tab-all" onclick="setFilter('all')">All Images</button>
+        <button id="tab-used" onclick="setFilter('used')">Already Used</button>
+      </div>
+
+      <div>
+        <button onclick="clearSelection()">Clear</button>
+        <button id="generateBtn" class="btn-primary" onclick="generateShort()" disabled>Generate 9:16 Short</button>
+      </div>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+    <div id="imageGrid" class="grid"></div>
+    <div id="pagination" class="pagination"></div>
+
+    <div class="status-box" id="jobBox" style="display:none;">
+      <div id="jobStatus"></div>
+      <div id="videoContainer"></div>
+    </div>
+
+    <div class="status-box" style="margin-top:28px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;font-size:1.15rem;">Generated Videos (Manual YouTube Upload)</h2>
+        <button onclick="loadJobs()">Refresh List</button>
+      </div>
+      <div id="jobsList" style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;"></div>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    let styles = [];
+    let currentStyle = "whiteboard";
+    let filterMode = "unused";
+    let currentPage = 1;
+    let selectedIds = [];
+    let imgCacheBust = {};
+    let swapCounts = {};
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadBrand() {
+      try {
+        const res = await fetch("/api/brand?profile=kids");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        document.getElementById("brandName").value = data.brand?.channel_name || "@KidsFunShorts";
+        document.getElementById("brandCta").value = data.brand?.outro_cta || "LIKE & SUBSCRIBE!";
+        document.getElementById("brandWm").checked = data.brand ? !!data.brand.watermark_enabled : true;
+        document.getElementById("brandOutro").checked = data.brand ? !!data.brand.outro_enabled : true;
+
+        const logoStatus = document.getElementById("logoStatus");
+        if (data.has_logo) {
+          logoStatus.textContent = "Logo Active";
+          logoStatus.style.color = "#15803d";
+        } else {
+          logoStatus.textContent = "No Logo";
+          logoStatus.style.color = "#dc2626";
+        }
+      } catch (err) {
+        console.error("Failed to load brand:", err);
+      }
+    }
+
+    async function saveBrand() {
+      const btn = document.getElementById("btnSaveBrand");
+      const nameVal = document.getElementById("brandName").value.trim() || "@KidsFunShorts";
+      const ctaVal = document.getElementById("brandCta").value.trim() || "LIKE & SUBSCRIBE!";
+      const wmVal = document.getElementById("brandWm").checked;
+      const outroVal = document.getElementById("brandOutro").checked;
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const res = await fetch("/api/brand?profile=kids", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            channel_name: nameVal,
+            outro_cta: ctaVal,
+            watermark_enabled: wmVal,
+            outro_enabled: outroVal
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `Server error ${res.status}`);
+        alert("Brand Kit saved! All future videos will use these settings.");
+      } catch (err) {
+        alert("Failed to save brand: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Brand";
+        loadBrand();
+      }
+    }
+
+    async function uploadBrandLogo() {
+      const input = document.getElementById("brandLogoFile");
+      const btn = document.getElementById("btnUploadLogo");
+      const logoStatus = document.getElementById("logoStatus");
+
+      if (!input.files || !input.files.length) {
+        alert("Please choose a PNG or JPEG logo file first.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Uploading...";
+      logoStatus.textContent = "Uploading...";
+      logoStatus.style.color = "#475569";
+
+      try {
+        const fd = new FormData();
+        fd.append("file", input.files[0]);
+        const res = await fetch("/api/brand/logo?profile=kids", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `Server error ${res.status}`);
+        alert("Logo uploaded! It will appear as your watermark.");
+        loadBrand();
+      } catch (err) {
+        alert("Failed to upload logo: " + err.message);
+        logoStatus.textContent = "Upload failed";
+        logoStatus.style.color = "#dc2626";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload Logo";
+        input.value = "";
+      }
+    }
+
+    async function checkYoutubeStatus() {
+      try {
+        const res = await fetch("/api/youtube/status");
+        const data = await res.json();
+        const el = document.getElementById("ytSetupStatus");
+        if (data.is_authorized) {
+          el.innerHTML = "<span style='color:#15803d;font-weight:700;'>Ready to upload (Authorized)</span>";
+        } else if (data.has_secrets) {
+          el.innerHTML = "<span style='color:#d97706;font-weight:700;'>client_secrets.json saved — click Authorize YouTube</span>";
+        } else {
+          el.innerHTML = "<span style='color:#dc2626;font-weight:700;'>Missing client_secrets.json</span>";
+        }
+      } catch (e) {
+        console.error("YouTube status check failed:", e);
+      }
+    }
+
+    async function saveYoutubeSecrets() {
+      const input = document.getElementById("ytSecretsFile");
+      if (!input.files.length) {
+        alert("Please choose your downloaded client_secret_*.json file first.");
+        return;
+      }
+      const formData = new FormData();
+      formData.append("file", input.files[0]);
+      const res = await fetch("/api/youtube/credentials", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) {
+        alert("Error: " + (data.detail || "Upload failed"));
+        return;
+      }
+      alert(data.message);
+      checkYoutubeStatus();
+    }
+
+    async function authorizeYoutube() {
+      const btn = document.getElementById("ytAuthBtn");
+      btn.disabled = true;
+      btn.textContent = "Opening Google Sign-In...";
+      const res = await fetch("/api/youtube/authorize", { method: "POST" });
+      const data = await res.json();
+      btn.disabled = false;
+      btn.textContent = "Authorize YouTube";
+      if (!res.ok) {
+        alert("Error: " + (data.detail || "Authorization failed"));
+        return;
+      }
+      alert(data.message);
+      checkYoutubeStatus();
+    }
+
+    async function init() {
+      const res = await fetch("/api/styles");
+      const data = await res.json();
+      styles = data.styles;
+      const sel = document.getElementById("styleSelect");
+      sel.innerHTML = styles.map(s => `<option value="${s.slug}">${s.name} (${s.used_count} used)</option>`).join("");
+      sel.onchange = () => {
+        currentStyle = sel.value;
+        selectedIds = [];
+        currentPage = 1;
+        updateStyleDesc();
+        loadImages();
+      };
+      currentStyle = styles[0]?.slug || "whiteboard";
+      updateStyleDesc();
+      loadImages();
+    }
+
+    function updateStyleDesc() {
+      const s = styles.find(x => x.slug === currentStyle);
+      document.getElementById("styleDesc").textContent = s ? s.description : "";
+      updateSelectionUI();
+    }
+
+    function setFilter(mode) {
+      filterMode = mode;
+      currentPage = 1;
+      ["unused", "all", "used"].forEach(m => {
+        document.getElementById("tab-" + m).classList.toggle("active", m === mode);
+      });
+      loadImages();
+    }
+
+    async function loadImages() {
+      document.getElementById("alertBox").textContent = "";
+      const res = await fetch(`/api/images?style_slug=${currentStyle}&filter_mode=${filterMode}&page=${currentPage}&per_page=10`);
+      const data = await res.json();
+
+      const grid = document.getElementById("imageGrid");
+      if (!data.images.length) {
+        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#64748b;">No images found for this filter.</p>`;
+      } else {
+        grid.innerHTML = data.images.map(img => {
+          const idx = selectedIds.indexOf(img.id);
+          const isSel = idx !== -1;
+          const usedClass = img.is_used ? "used" : (isSel ? "selected" : "");
+          const safeLabel = img.label.replace(/'/g, "\\'");
+          return `
+            <div class="card ${usedClass}" onclick="toggleImage(${img.id}, ${img.is_used}, '${safeLabel}')">
+              ${img.is_used ? `<span class="badge-used">Already Used</span>` : ""}
+              ${isSel ? `<span class="badge-order">${idx + 1}</span>` : ""}
+              <img src="/${img.file_path}?v=${imgCacheBust[img.id] || 0}" alt="${escapeHtml(img.label)}" />
+              <div class="label">#${img.id} ${escapeHtml(img.label)}</div>
+              <button class="btn-swap" onclick="event.stopPropagation(); swapImage(${img.id}, '${safeLabel}')">Swap</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const pag = document.getElementById("pagination");
+      let html = `<button ${data.page <= 1 ? "disabled" : ""} onclick="goPage(${data.page - 1})">Prev</button>`;
+      for (const p of data.window_pages) {
+        html += `<button class="${p === data.page ? "active" : ""}" onclick="goPage(${p})">${p}</button>`;
+      }
+      html += `<button ${data.page >= data.total_pages ? "disabled" : ""} onclick="goPage(${data.page + 1})">Next</button>`;
+      html += `<span style="margin-left:10px;color:#475569;">Page ${data.page} of ${data.total_pages} (${data.total} images)</span>`;
+      pag.innerHTML = html;
+      updateSelectionUI();
+    }
+
+    function goPage(p) { currentPage = p; loadImages(); }
+
+    function toggleImage(id, isUsed, label) {
+      if (isUsed) {
+        document.getElementById("alertBox").textContent = `"${label}" is already used in the '${currentStyle}' style.`;
+        return;
+      }
+      document.getElementById("alertBox").textContent = "";
+      const idx = selectedIds.indexOf(id);
+      if (idx === -1) selectedIds.push(id);
+      else selectedIds.splice(idx, 1);
+      loadImages();
+    }
+
+    async function swapImage(id, label) {
+      const skip = swapCounts[id] || 0;
+      document.getElementById("alertBox").textContent = `Searching for a better "${label}" image...`;
+      const res = await fetch(`/api/images/${id}/replace?skip=${skip}`, { method: "POST" });
+      if (!res.ok) {
+        const err = await res.json();
+        document.getElementById("alertBox").textContent = err.detail || "Could not replace image.";
+        return;
+      }
+      const data = await res.json();
+      swapCounts[id] = data.next_skip;
+      imgCacheBust[id] = Date.now();
+      document.getElementById("alertBox").textContent = `Replaced "${label}"! Click Swap again if you want a different one.`;
+      loadImages();
+    }
+
+    function clearSelection() { selectedIds = []; loadImages(); }
+
+    function updateSelectionUI() {
+      document.getElementById("selectionSummary").textContent = `Selected: ${selectedIds.length} image(s)`;
+      document.getElementById("generateBtn").disabled = selectedIds.length === 0;
+    }
+
+    async function generateShort() {
+      const btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+      const box = document.getElementById("jobBox");
+      const statusEl = document.getElementById("jobStatus");
+      const videoEl = document.getElementById("videoContainer");
+      box.style.display = "block";
+      videoEl.innerHTML = "";
+      statusEl.innerHTML = "<strong>Rendering your 9:16 YouTube Short...</strong> (this takes ~20-40 seconds)";
+
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ style_slug: currentStyle, image_ids: selectedIds })
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        document.getElementById("alertBox").textContent = err.detail || "Failed to start job.";
+        box.style.display = "none";
+        btn.disabled = false;
+        return;
+      }
+
+      const { job_id } = await res.json();
+      const poll = setInterval(async () => {
+        const jr = await fetch(`/api/jobs/${job_id}`);
+        const job = await jr.json();
+        if (job.status === "completed") {
+          clearInterval(poll);
+          statusEl.innerHTML = `<strong>Done!</strong> Saved to <code>${job.output_path}</code> — <a href="/${job.output_path}" download>Download MP4</a>`;
+          videoEl.innerHTML = `<video controls autoplay loop src="/${job.output_path}"></video>`;
+          selectedIds = [];
+          await init();
+          await loadJobs();
+        } else if (job.status === "failed") {
+          clearInterval(poll);
+          statusEl.innerHTML = `<span class="alert">Render failed: ${job.error}</span>`;
+          btn.disabled = false;
+        }
+      }, 2500);
+    }
+
+    async function loadJobs() {
+      const res = await fetch("/api/jobs");
+      const data = await res.json();
+      const box = document.getElementById("jobsList");
+      if (!data.jobs || !data.jobs.length) {
+        box.innerHTML = "<p style='color:#64748b;'>No generated videos yet.</p>";
+        return;
+      }
+      box.innerHTML = data.jobs.map(j => {
+        const titleVal = escapeHtml(j.auto_title || `Kids ${j.style_slug} Fun! #Shorts`);
+        const descVal = escapeHtml(j.auto_description || "");
+        const tagsVal = escapeHtml((j.auto_tags || []).join(", "));
+
+        const uploadControls = j.youtube_video_id
+          ? `<a href="${j.youtube_url}" target="_blank" style="color:#15803d;font-weight:700;">Uploaded to YouTube</a>`
+          : (j.status === "completed" ? `
+              <label style="font-size:0.78rem;font-weight:700;color:#475569;">Caption / Title</label>
+              <input id="yt-title-${j.id}" value="${titleVal}" style="width:95%;padding:6px;margin:3px 0 8px;border:1px solid #cbd5e1;border-radius:6px;" />
+
+              <label style="font-size:0.78rem;font-weight:700;color:#475569;">Description</label>
+              <textarea id="yt-desc-${j.id}" rows="4" style="width:95%;padding:6px;margin:3px 0 8px;border:1px solid #cbd5e1;border-radius:6px;font-family:inherit;font-size:0.85rem;">${descVal}</textarea>
+
+              <label style="font-size:0.78rem;font-weight:700;color:#475569;">Tags (comma-separated)</label>
+              <input id="yt-tags-${j.id}" value="${tagsVal}" style="width:95%;padding:6px;margin:3px 0 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.85rem;" />
+
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                <div style="width:100%;margin-bottom:6px;">
+                <label style="font-size:0.78rem;font-weight:700;color:#475569;display:block;">Schedule Publish (Optional — leaves Private until time)</label>
+                <input type="datetime-local" id="yt-pub-${j.id}" style="width:95%;padding:6px;margin-top:3px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.85rem;" />
+              </div>
+              <label style="font-size:0.8rem;font-weight:700;color:#334155;display:flex;align-items:center;gap:4px;">
+                <input type="checkbox" id="yt-kids-${j.id}" ${String(j.style_slug || "").startsWith("devotional") ? "" : "checked"} /> Made for Kids
+              </label>
+              <select id="yt-priv-${j.id}" style="padding:6px;">
+                  <option value="private">Private (Review First)</option>
+                  <option value="unlisted">Unlisted</option>
+                  <option value="public">Public</option>
+                </select>
+                <button onclick="regenMeta(${j.id})" style="padding:6px 10px;">New Caption</button>
+                ${String(j.style_slug || "").startsWith("devotional") ? "" : `<button type="button" onclick="fillKidsSeoMeta(${j.id}, true)" style="padding:6px 10px;">Auto-Fill SEO</button>`}
+                <button class="btn-primary" id="yt-btn-${j.id}" onclick="uploadToYouTube(${j.id})">Upload to YouTube</button>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;">
+                <select id="clone-lang-${j.id}" style="padding:5px;">
+                  <option value="hi">Hindi (हिन्दी)</option>
+                  <option value="te">Telugu (తెలుగు)</option>
+                  <option value="ta">Tamil (தமிழ்)</option>
+                  <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                  <option value="ml">Malayalam (മലയാളം)</option>
+                  ${(j.style_slug || "").startsWith("devotional") ? "" : '<option value="es">Spanish (Español)</option><option value="en">English</option>'}
+                </select>
+                <button onclick="cloneToLanguage(${j.id})" style="padding:5px 10px;">Clone Language</button>
+              </div>
+              <div id="yt-msg-${j.id}" style="font-size:0.85rem;margin-top:6px;"></div>
+            ` : `<span style="color:#64748b;">Status: ${j.status}</span>`);
+
+        return `
+          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;background:#f8fafc;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span><strong>Job #${j.id}</strong> — ${j.style_slug} (${(j.lang || "en").toUpperCase()})</span>
+              <button onclick="deleteJobAndRelease(${j.id})" style="background:#dc2626;color:#fff;border:none;padding:4px 9px;border-radius:6px;font-size:0.78rem;font-weight:600;">Delete &amp; Release</button>
+            </div>
+            ${j.output_path ? `<video controls src="/${j.output_path}" style="width:100%;max-height:240px;margin:8px 0;"></video>` : ""}
+            <div>${uploadControls}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+
+    async function deleteJobAndRelease(jobId) {
+      if (!confirm(`Delete Job #${jobId} and return its images to Unused?`)) return;
+      const res = await fetch(`/api/jobs/${jobId}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        alert("Delete failed: " + (data.detail || res.status));
+        return;
+      }
+      alert(`Deleted Job #${jobId}. Released ${data.released_images} image(s) back to Unused.`);
+      await init();
+      await loadJobs();
+    }
+
+    async function regenMeta(jobId) {
+      const res = await fetch(`/api/jobs/${jobId}/regenerate-metadata`);
+      if (!res.ok) return;
+      const meta = await res.json();
+      document.getElementById("yt-title-" + jobId).value = meta.title;
+      document.getElementById("yt-desc-" + jobId).value = meta.description;
+      document.getElementById("yt-tags-" + jobId).value = (meta.tags || []).join(", ");
+    }
+
+    async function cloneToLanguage(jobId) {
+      const lang = document.getElementById("clone-lang-" + jobId).value;
+      const msg = document.getElementById("yt-msg-" + jobId);
+      msg.textContent = `Cloning video into ${lang.toUpperCase()}...`;
+      const res = await fetch(`/api/jobs/${jobId}/clone-language`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target_lang: lang })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.innerHTML = `<span style="color:#dc2626;">${data.detail}</span>`;
+        return;
+      }
+      msg.textContent = `Cloning started (Job #${data.job_id})! Click Refresh List in ~30s.`;
+    }
+
+    async function uploadToYouTube(jobId) {
+      const btn = document.getElementById("yt-btn-" + jobId);
+      const msg = document.getElementById("yt-msg-" + jobId);
+      const title = document.getElementById("yt-title-" + jobId).value.trim();
+      const description = document.getElementById("yt-desc-" + jobId).value.trim();
+      const tagsRaw = document.getElementById("yt-tags-" + jobId).value;
+      const tags = tagsRaw.split(",").map(t => t.trim()).filter(Boolean);
+      const privacy = document.getElementById("yt-priv-" + jobId).value;
+      const pubInput = document.getElementById("yt-pub-" + jobId)?.value || "";
+      let publishAt = null;
+      if (pubInput) {
+        const dt = new Date(pubInput);
+        if (dt.getTime() <= Date.now() + 60000) {
+          msg.innerHTML = `<span style="color:#dc2626;">Scheduled time must be in the future.</span>`;
+          return;
+        }
+        publishAt = dt.toISOString().replace(/\.\d{3}Z$/, "Z");
+      }
+
+      btn.disabled = true;
+      msg.textContent = publishAt ? "Scheduling Short on YouTube..." : "Uploading to YouTube...";
+
+      const chanSel = document.getElementById("yt-chan-" + jobId);
+      const selectedChannelId = chanSel && chanSel.value ? parseInt(chanSel.value, 10) : null;
+      const selectedChannelName = chanSel && chanSel.selectedIndex >= 0
+        ? chanSel.options[chanSel.selectedIndex].text
+        : "Default Authorized YouTube Channel";
+      const isDevCard = !!document.getElementById("devVideoContainer")?.contains(document.getElementById("yt-title-" + jobId));
+      const madeForKids = document.getElementById("yt-kids-" + jobId)?.checked ?? (!isDevCard);
+
+      if (isDevCard && !selectedChannelId) {
+        alert("Please connect and select a Devotional YouTube channel first (prevents uploading to the Kids channel).");
+        btn.disabled = false;
+        return;
+      }
+
+      const ok = confirm(
+        `Confirm YouTube Upload:\n\n` +
+        `Channel: ${selectedChannelName}\n` +
+        `Title: ${title}\n` +
+        `Privacy: ${publishAt ? "Scheduled (" + publishAt + ")" : privacy}\n` +
+        `Made for Kids: ${madeForKids ? "YES" : "NO"}`
+      );
+      if (!ok) {
+        btn.disabled = false;
+        return;
+      }
+
+      const res = await fetch(`/api/jobs/${jobId}/upload-youtube`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title,
+          description: description,
+          tags: tags,
+          privacy_status: publishAt ? "private" : privacy,
+          publish_at: publishAt,
+          made_for_kids: madeForKids,
+          channel_db_id: selectedChannelId
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        msg.innerHTML = `<span style="color:#dc2626;">Error: ${data.detail}</span>`;
+        btn.disabled = false;
+        return;
+      }
+      msg.innerHTML = `<a href="${data.youtube_url}" target="_blank" style="color:#15803d;font-weight:700;">Uploaded! Watch Short</a>`;
+      loadJobs();
+    }
+
+    loadBrand();
+    checkYoutubeStatus();
+    init();
+    loadJobs();
+
+    function switchStudioMode(mode) {
+      document.getElementById("animSection").style.display = mode === "anim" ? "block" : "none";
+      document.getElementById("cleanerSection").style.display = mode === "clean" ? "block" : "none";
+      document.getElementById("devSection").style.display = mode === "dev" ? "block" : "none";
+      document.getElementById("modeBtnAnim").classList.toggle("btn-primary", mode === "anim");
+      document.getElementById("modeBtnClean").classList.toggle("btn-primary", mode === "clean");
+      document.getElementById("modeBtnDev").classList.toggle("btn-primary", mode === "dev");
+      if (mode === "clean") loadCleanerJobs();
+    }
+
+    if (document.getElementById("devForm")) document.getElementById("devForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("devSubmitBtn");
+      const msg = document.getElementById("devStatusMsg");
+      btn.disabled = true;
+      msg.textContent = "Rendering devotional Short... (20-40s)";
+      const res = await fetch("/api/devotional/generate", { method: "POST", body: new FormData(e.target) });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.textContent = "Error: " + (data.detail || "Failed");
+        btn.disabled = false;
+        return;
+      }
+      const poll = setInterval(async () => {
+        const jr = await fetch(`/api/jobs/${data.job_id}`);
+        const job = await jr.json();
+        if (job.status === "completed") {
+          clearInterval(poll);
+          btn.disabled = false;
+          msg.innerHTML = `Done! Job #${job.id} ready in Generated Videos below (or <a href="/${job.output_path}" download>Download MP4</a>).`;
+          await loadJobs();
+        } else if (job.status === "failed") {
+          clearInterval(poll);
+          btn.disabled = false;
+          msg.textContent = "Failed: " + job.error;
+        }
+      }, 2500);
+    };
+
+    document.getElementById("cleanerForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("cleanSubmitBtn");
+      const box = document.getElementById("cleanerLiveBox");
+      const stageEl = document.getElementById("cleanerStageText");
+      const bar = document.getElementById("cleanerProgressBar");
+      const resArea = document.getElementById("cleanerResultArea");
+
+      btn.disabled = true;
+      box.style.display = "block";
+      resArea.innerHTML = "";
+      stageEl.textContent = "Uploading video...";
+      bar.style.width = "10%";
+
+      const res = await fetch("/api/cleaner/jobs", { method: "POST", body: new FormData(e.target) });
+      const data = await res.json();
+      if (!res.ok) {
+        stageEl.textContent = "Error: " + (data.detail || "Upload failed");
+        btn.disabled = false;
+        return;
+      }
+
+      const poll = setInterval(async () => {
+        const r = await fetch("/api/cleaner/jobs/" + data.id);
+        const j = await r.json();
+        if (j.status === "queued") {
+          stageEl.textContent = `Queued (Position #${j.queue_position}) — waiting for worker...`;
+          bar.style.width = "15%";
+        } else if (j.status === "processing") {
+          stageEl.textContent = j.stage;
+          const m = String(j.stage || "").match(/^(\d)\/5/);
+          bar.style.width = m ? (Number(m[1]) * 18 + 10) + "%" : "35%";
+        } else if (j.status === "done") {
+          clearInterval(poll);
+          btn.disabled = false;
+          stageEl.textContent = "Done! Ready to download or upload to YouTube.";
+          bar.style.width = "100%";
+          resArea.innerHTML = `<video controls src="${j.download_url}" style="max-height:360px;display:block;margin-bottom:10px;"></video><a href="${j.download_url}" download class="btn-primary" style="display:inline-block;padding:8px 14px;border-radius:8px;text-decoration:none;">Download Cleaned MP4</a>`;
+          loadCleanerJobs();
+        } else {
+          clearInterval(poll);
+          btn.disabled = false;
+          stageEl.textContent = "Failed: " + (j.error || "Unknown error");
+          bar.style.width = "100%";
+          bar.style.background = "#dc2626";
+        }
+      }, 2000);
+    };
+
+    async function loadCleanerJobs() {
+      const res = await fetch("/api/cleaner/jobs");
+      const data = await res.json();
+      const box = document.getElementById("cleanerJobsList");
+      if (!data.jobs || !data.jobs.length) {
+        box.innerHTML = "<p style='color:#64748b;'>No cleaned Shorts yet.</p>";
+        return;
+      }
+      box.innerHTML = data.jobs.map(j => `
+        <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;background:#f8fafc;">
+          <div><strong>#${j.id.slice(0,8)}</strong> — ${j.status.toUpperCase()}</div>
+          <div style="font-size:0.85rem;color:#475569;margin:4px 0;">${escapeHtml(j.stage)}</div>
+          ${j.status === "done" ? `
+            <video controls src="/api/cleaner/jobs/${j.id}/download" style="width:100%;max-height:220px;margin:8px 0;"></video>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <a href="/api/cleaner/jobs/${j.id}/download" download>Download MP4</a>
+              ${j.youtube_url ? `<a href="${j.youtube_url}" target="_blank" style="color:#15803d;font-weight:700;">On YouTube</a>` : `<button class="btn-primary" onclick="uploadCleanedYT('${j.id}')">Upload to YouTube</button>`}
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    async function uploadCleanedYT(jobId) {
+      const title = prompt("Enter YouTube Short Title:", "Cleaned Short #Shorts");
+      if (!title) return;
+      const res = await fetch(`/api/cleaner/jobs/${jobId}/upload-youtube`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, description: title + "\n#Shorts", privacy_status: "private" })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert("Upload failed: " + data.detail);
+      alert("Uploaded! " + data.youtube_url);
+      loadCleanerJobs();
+    }
+  </script>
+
+<script>
+(function () {
+  const devSelectedIds = new Set();
+  let devFilter = "unused";
+  let devPage = 1;
+  let devTotalPages = 1;
+
+  window.connectMultiYoutube = function (studioType) {
+    const base = window.location.hostname === "0.0.0.0"
+      ? `http://localhost:${window.location.port || 8000}`
+      : window.location.origin;
+    window.location.href = `${base}/api/youtube/connect?studio_type=${encodeURIComponent(studioType)}`;
+  };
+
+  window.disconnectMultiYoutube = async function (channelId, studioType) {
+    if (!confirm("Disconnect this YouTube channel?")) return;
+    await fetch(`/api/youtube/channels/${channelId}`, { method: "DELETE" });
+    loadMultiYoutubeChannels(studioType);
+  };
+
+  window.loadMultiYoutubeChannels = async function (studioType) {
+    const listEl = document.getElementById(`ytChannelList-${studioType}`);
+    const selectEl = document.getElementById(`ytSelect-${studioType}`);
+    if (!listEl) return;
+
+    try {
+      const res = await fetch(`/api/youtube/channels?studio_type=${encodeURIComponent(studioType)}`);
+      const data = await res.json();
+      const channels = data.channels || [];
+
+      if (selectEl) selectEl.innerHTML = '<option value="">-- Select Connected Channel --</option>';
+      if (!channels.length) {
+        listEl.innerHTML = '<span style="font-size:0.84rem;color:#64748b;">No channels connected yet.</span>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+      channels.forEach(ch => {
+        const chip = document.createElement("span");
+        chip.style.cssText = "display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:999px;font-size:0.84rem;";
+        chip.innerHTML = `
+          <strong>${ch.channel_title}</strong>
+          <button type="button" onclick="disconnectMultiYoutube(${ch.id}, '${studioType}')"
+            style="border:none;background:#fee2e2;color:#b91c1c;border-radius:50%;width:18px;height:18px;cursor:pointer;font-weight:700;line-height:1;">×</button>
+        `;
+        listEl.appendChild(chip);
+
+        const opt = document.createElement("option");
+        opt.value = ch.id;
+        opt.textContent = ch.channel_title;
+        if (selectEl) selectEl.appendChild(opt);
+      });
+      if (selectEl && selectEl.options.length > 1) selectEl.selectedIndex = 1;
+    } catch (e) {
+      listEl.innerHTML = '<span style="color:#dc2626;font-size:0.84rem;">Failed to load channels.</span>';
+    }
+  };
+
+  window.uploadMultiYoutube = async function (studioType) {
+    const channelId = parseInt(document.getElementById(`ytSelect-${studioType}`).value, 10);
+    const videoPath = document.getElementById(`ytPath-${studioType}`).value.trim();
+    const title = document.getElementById(`ytTitle-${studioType}`).value.trim() || "Daily Short #shorts";
+    const statusEl = document.getElementById(`ytStatus-${studioType}`);
+
+    if (!channelId) { statusEl.textContent = "Please select a connected channel."; return; }
+    if (!videoPath) { statusEl.textContent = "Please enter a video path (e.g. output/...mp4)."; return; }
+
+    statusEl.textContent = "Uploading to YouTube...";
+    try {
+      const res = await fetch("/api/youtube/upload-multi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          channel_db_id: channelId,
+          video_path: videoPath,
+          title: title,
+          description: title,
+          made_for_kids: studioType === "kids",
+          privacy_status: "private"
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Upload failed");
+      statusEl.innerHTML = `Uploaded! <a href="${data.url}" target="_blank">${data.url}</a>`;
+    } catch (err) {
+      statusEl.textContent = "Error: " + err.message;
+    }
+  };
+
+
+  window.saveDevClientSecrets = async function () {
+    const fileInput = document.getElementById("devSecretsFile");
+    if (!fileInput || !fileInput.files.length) {
+      alert("Please choose your client_secrets.json file first.");
+      return;
+    }
+    const fd = new FormData();
+    fd.append("file", fileInput.files[0]);
+    try {
+      const res = await fetch("/api/youtube/secrets", { method: "POST", body: fd });
+      if (!res.ok) throw new Error("Upload failed");
+      alert("Saved client_secrets.json successfully.");
+    } catch (e) {
+      alert("Could not save client_secrets.json: " + e.message);
+    }
+  };
+
+  window.swapDevImage = async function (ev, imageId) {
+    ev.stopPropagation();
+    const btn = ev.currentTarget;
+    btn.disabled = true;
+    btn.textContent = "...";
+    try {
+      const res = await fetch(`/api/images/${imageId}/replace`, { method: "POST" });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Swap failed");
+      }
+      await loadDevotionalPool();
+    loadDevBrand();
+    } catch (e) {
+      alert("Swap error: " + e.message);
+      btn.disabled = false;
+      btn.textContent = "Swap";
+    }
+  };
+
+
+  window.loadDevBrand = async function () {
+    try {
+      const res = await fetch("/api/brand?profile=devotional");
+      if (!res.ok) return;
+      const data = await res.json();
+      const b = data.brand || {};
+      const nameEl = document.getElementById("devBrandName");
+      const ctaEl = document.getElementById("devBrandCta");
+      const wmEl = document.getElementById("devBrandWm");
+      const outroEl = document.getElementById("devBrandOutro");
+      const logoEl = document.getElementById("devLogoStatus");
+      if (nameEl) nameEl.value = b.channel_name || "@Maker_Devotion";
+      if (ctaEl) ctaEl.value = b.outro_cta || "LIKE & SUBSCRIBE!";
+      if (wmEl) wmEl.checked = typeof b.watermark_enabled === "boolean" ? b.watermark_enabled : true;
+      if (outroEl) outroEl.checked = typeof b.outro_enabled === "boolean" ? b.outro_enabled : false;
+      if (logoEl) {
+        if (data.has_logo) {
+          logoEl.textContent = "Devotional Logo Active";
+          logoEl.style.color = "#15803d";
+        } else {
+          logoEl.textContent = "No Logo";
+          logoEl.style.color = "#dc2626";
+        }
+      }
+    } catch (e) {
+      console.error("Failed to load devotional brand:", e);
+    }
+  };
+
+  window.saveDevBrand = async function () {
+    const btn = document.getElementById("btnSaveDevBrand");
+    const payload = {
+      channel_name: (document.getElementById("devBrandName")?.value || "").trim() || "@Maker_Devotion",
+      outro_cta: (document.getElementById("devBrandCta")?.value || "").trim() || "LIKE & SUBSCRIBE!",
+      watermark_enabled: !!document.getElementById("devBrandWm")?.checked,
+      outro_enabled: !!document.getElementById("devBrandOutro")?.checked,
+    };
+    if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+    try {
+      const res = await fetch("/api/brand?profile=devotional", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `Server error ${res.status}`);
+      alert("Devotional Brand Kit saved!");
+      await window.loadDevBrand();
+    } catch (err) {
+      alert("Failed to save Devotional Brand Kit: " + err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Save Brand"; }
+    }
+  };
+
+  window.uploadDevBrandLogo = async function () {
+    const fileInput = document.getElementById("devBrandLogoFile");
+    const btn = document.getElementById("btnUploadDevLogo");
+    const statusEl = document.getElementById("devLogoStatus");
+    if (!fileInput || !fileInput.files.length) {
+      alert("Choose a PNG/JPEG logo first.");
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Uploading..."; }
+    if (statusEl) { statusEl.textContent = "Uploading..."; statusEl.style.color = "#475569"; }
+    try {
+      const fd = new FormData();
+      fd.append("file", fileInput.files[0]);
+      const res = await fetch("/api/brand/logo?profile=devotional", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `Server error ${res.status}`);
+      alert("Devotional logo uploaded! Kids logo was not affected.");
+      await window.loadDevBrand();
+    } catch (err) {
+      alert("Logo upload failed: " + err.message);
+      if (statusEl) { statusEl.textContent = "Upload failed"; statusEl.style.color = "#dc2626"; }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Upload Logo"; }
+      fileInput.value = "";
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => window.loadDevBrand());
+  } else {
+    window.loadDevBrand();
+  }
+
+  window.onDevStyleChange = function () {
+    devPage = 1;
+    loadDevotionalPool();
+  };
+
+  window.setDevFilter = function (f) {
+    devFilter = f;
+    devPage = 1;
+    ["unused", "all", "used"].forEach(k => {
+      const b = document.getElementById(`dev-tab-${k}`);
+      if (b) b.classList.toggle("active", k === f);
+    });
+    loadDevotionalPool();
+  };
+
+  window.changeDevPage = function (delta) {
+    const next = devPage + delta;
+    if (next < 1 || next > devTotalPages) return;
+    devPage = next;
+    loadDevotionalPool();
+  };
+
+  window.clearDevSelection = function () {
+    devSelectedIds.clear();
+    document.getElementById("devSelCount").textContent = "Selected: 0";
+    loadDevotionalPool();
+  };
+
+  window.loadDevotionalPool = async function () {
+    const grid = document.getElementById("devImageGrid");
+    const styleSlug = document.getElementById("devStyleSelect")?.value || "devotional_wisdom";
+    if (!grid) return;
+
+    try {
+      // Uses exact FastAPI parameter names: style_slug, filter_mode, page, per_page
+      const url = `/api/images?style_slug=${encodeURIComponent(styleSlug)}&filter_mode=${encodeURIComponent(devFilter)}&page=${devPage}&per_page=10`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const images = data.images || data.items || [];
+      devTotalPages = data.total_pages || 1;
+      devPage = data.page || devPage;
+
+      document.getElementById("devPageInfo").textContent = `Page ${devPage} of ${devTotalPages}`;
+      document.getElementById("devPrevBtn").disabled = devPage <= 1;
+      document.getElementById("devNextBtn").disabled = devPage >= devTotalPages;
+
+      grid.innerHTML = "";
+      if (!images.length) {
+        grid.innerHTML = '<p style="color:#64748b;grid-column:1/-1;text-align:center;">No devotional images found for this filter.</p>';
+        return;
+      }
+
+      images.forEach(img => {
+        const card = document.createElement("div");
+        card.className = "card" + (devSelectedIds.has(img.id) ? " selected" : "");
+        card.style.cursor = "pointer";
+        const src = img.url || ("/" + (img.file_path || "").replace(/^\//, ""));
+        card.innerHTML = `
+          <img src="${src}" alt="${img.label || ''}" style="width:100%;height:150px;object-fit:cover;border-radius:6px;" />
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px;">
+            <span style="font-size:0.85rem;font-weight:700;">#${img.id} ${img.label || 'Deity'}</span>
+            <button type="button" onclick="swapDevImage(event, ${img.id})"
+              style="padding:3px 9px;border:none;border-radius:4px;background:#f59e0b;color:#fff;font-size:0.75rem;font-weight:700;cursor:pointer;">
+              Swap
+            </button>
+          </div>
+        `;
+        card.onclick = () => {
+          if (devSelectedIds.has(img.id)) {
+            devSelectedIds.delete(img.id);
+            card.classList.remove("selected");
+          } else {
+            devSelectedIds.add(img.id);
+            card.classList.add("selected");
+          }
+          document.getElementById("devSelCount").textContent = `Selected: ${devSelectedIds.size}`;
+        };
+        grid.appendChild(card);
+      });
+    } catch (e) {
+      grid.innerHTML = '<p style="color:#dc2626;">Failed to load devotional images.</p>';
+    }
+  };
+
+  window.generateDevotionalFromSelected = async function () {
+    const statusEl = document.getElementById("devAutoStatus");
+    const styleSlug = document.getElementById("devStyleSelect")?.value || "devotional_wisdom";
+    const ids = Array.from(devSelectedIds);
+    if (!ids.length) {
+      statusEl.textContent = "Select at least 1 devotional image below first.";
+      return;
+    }
+    statusEl.textContent = "Starting Devotional 9:16 Short render...";
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ style_slug: styleSlug, image_ids: ids })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Failed to start job");
+      statusEl.textContent = `Rendering Devotional Short (Job #${data.job_id})...`;
+      if (data.job_id) {
+        const poll = setInterval(async () => {
+          try {
+            const jr = await fetch(`/api/jobs/${data.job_id}`);
+            const j = await jr.json();
+            if (j.status === "completed") {
+              clearInterval(poll);
+              statusEl.textContent = `Devotional Short #${data.job_id} ready below!`;
+              if (typeof loadJobs === "function") await loadJobs();
+            } else if (j.status === "failed") {
+              clearInterval(poll);
+              statusEl.textContent = `Render failed: ${j.error || "Unknown error"}`;
+            }
+          } catch (err) {}
+        }, 3000);
+      }
+      devSelectedIds.clear();
+      document.getElementById("devSelCount").textContent = "Selected: 0";
+      loadDevotionalPool();
+    } catch (e) {
+      statusEl.textContent = "Render error: " + e.message;
+    }
+  };
+
+  window.STUDIO_YT_CHANNELS = { kids: [], devotional: [] };
+
+  async function refreshChannelCache() {
+    for (const st of ["kids", "devotional"]) {
+      try {
+        const r = await fetch(`/api/youtube/channels?studio_type=${st}`);
+        const d = await r.json();
+        window.STUDIO_YT_CHANNELS[st] = d.channels || [];
+      } catch (e) {}
+    }
+  }
+
+
+  window.fillKidsSeoMeta = async function (jobId, force = false) {
+    try {
+      const res = await fetch(`/api/jobs/${jobId}/yt-metadata`);
+      if (!res.ok) return;
+      const meta = await res.json();
+
+      const titleEl = document.getElementById("yt-title-" + jobId);
+      const descEl = document.getElementById("yt-desc-" + jobId) || document.getElementById("yt-description-" + jobId);
+      const tagsEl = document.getElementById("yt-tags-" + jobId);
+
+      if (titleEl && (force || !titleEl.value.trim())) {
+        titleEl.value = meta.title || "";
+      }
+      if (descEl && (force || !descEl.value.trim() || descEl.value.trim() === "Fun kids learning Short! #Shorts #KidsLearning")) {
+        descEl.value = meta.description || "";
+      }
+      if (tagsEl && (force || !tagsEl.value.trim())) {
+        tagsEl.value = Array.isArray(meta.tags) ? meta.tags.join(", ") : "";
+      }
+    } catch (e) {
+      console.warn("SEO auto-fill failed for job", jobId, e);
+    }
+  };
+
+  function injectChannelDropdown(card, studioType) {
+    const titleInput = card.querySelector('input[id^="yt-title-"]');
+    if (!titleInput) return;
+    const jobId = titleInput.id.replace("yt-title-", "");
+
+    // Ensure Devotional videos default to Made for Kids = OFF
+    if (studioType === "devotional") {
+      const kidsChk = card.querySelector("#yt-kids-" + jobId);
+      if (kidsChk) kidsChk.checked = false;
+    } else if (studioType === "kids" && !card.dataset.seoFilled) {
+      card.dataset.seoFilled = "1";
+      window.fillKidsSeoMeta(jobId, false);
+    }
+
+    let sel = card.querySelector("#yt-chan-" + jobId);
+    const channels = window.STUDIO_YT_CHANNELS[studioType] || [];
+    if (!sel) {
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "margin:6px 0 8px;";
+      wrap.innerHTML = `
+        <label style="font-size:0.78rem;font-weight:700;color:#475569;display:block;">Target YouTube Channel</label>
+        <select id="yt-chan-${jobId}" style="width:98%;padding:6px;margin-top:3px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;"></select>
+      `;
+      titleInput.parentNode.insertBefore(wrap, titleInput.previousElementSibling || titleInput);
+      sel = wrap.querySelector("select");
+    }
+
+    const prevVal = sel.value;
+    sel.innerHTML = "";
+    if (channels.length > 0) {
+      channels.forEach(ch => {
+        const opt = document.createElement("option");
+        opt.value = ch.id;
+        opt.textContent = ch.channel_title;
+        sel.appendChild(opt);
+      });
+    } else if (studioType === "kids") {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "Default Authorized Kids Channel";
+      sel.appendChild(opt);
+    } else {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "-- No Devotional Channel Connected --";
+      sel.appendChild(opt);
+    }
+    if (prevVal) sel.value = prevVal;
+  }
+
+  let jobsObserver = null;
+
+  // Move devotional video cards out of Kids #jobsList into #devVideoContainer
+  window.splitVideosByStudio = function (fromFreshLoad = false) {
+    const kidsBox = document.getElementById("jobsList");
+    const devBox = document.getElementById("devVideoContainer");
+    if (!kidsBox || !devBox) return;
+
+    if (jobsObserver) jobsObserver.disconnect();
+    try {
+      const devCards = [];
+      Array.from(kidsBox.children).forEach(card => {
+        if ((card.textContent || "").includes("devotional_")) {
+          devCards.push(card);
+        } else if (card.querySelector && card.querySelector('input[id^="yt-title-"]')) {
+          injectChannelDropdown(card, "kids");
+        }
+      });
+
+      if (fromFreshLoad || devCards.length > 0) {
+        devBox.innerHTML = "";
+        devCards.forEach(card => {
+          devBox.appendChild(card);
+          injectChannelDropdown(card, "devotional");
+        });
+      }
+
+      if (!devBox.children.length) {
+        devBox.innerHTML = "<p style='color:#64748b;'>No devotional videos generated yet.</p>";
+      }
+    } finally {
+      if (jobsObserver) jobsObserver.observe(kidsBox, { childList: true });
+    }
+  };
+
+  // Keep Kids #styleSelect strictly Kids-only
+  function lockKidsStylesOnly() {
+    const sel = document.getElementById("styleSelect");
+    if (!sel || sel.options.length === 0) return false;
+    let changed = false;
+    Array.from(sel.options).forEach(opt => {
+      if (opt.value && opt.value.startsWith("devotional_")) {
+        opt.remove();
+        changed = true;
+      }
+    });
+    if (changed && sel.options.length > 0) {
+      sel.selectedIndex = 0;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    return true;
+  }
+
+  function init() {
+    let tries = 0;
+    const t = setInterval(() => {
+      tries++;
+      if (lockKidsStylesOnly() || tries > 25) clearInterval(t);
+    }, 150);
+
+    loadMultiYoutubeChannels("devotional");
+    loadDevotionalPool();
+
+    // Watch #jobsList so whenever loadJobs() renders, devotional cards move cleanly to Devotional tab
+    const kidsBox = document.getElementById("jobsList");
+    if (kidsBox) {
+      jobsObserver = new MutationObserver(() => splitVideosByStudio(true));
+      jobsObserver.observe(kidsBox, { childList: true });
+    }
+    refreshChannelCache().then(() => {
+      if (typeof loadJobs === "function") loadJobs();
+      else splitVideosByStudio(false);
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("tab") === "devotional" && typeof window.switchStudioMode === "function") {
+      window.switchStudioMode("dev");
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+</body>
+</html>
