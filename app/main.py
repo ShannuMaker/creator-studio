@@ -11,6 +11,7 @@ from app.styles_registry import STYLES_CONFIG
 
 app = FastAPI(title="Kids Shorts Animation Studio")
 app.mount("/assets", StaticFiles(directory="assets"), name="assets")
+import os; os.makedirs("output", exist_ok=True)
 app.mount("/output", StaticFiles(directory="output"), name="output")
 templates = Jinja2Templates(directory="app/templates")
 
