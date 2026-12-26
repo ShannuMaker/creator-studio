@@ -1058,3 +1058,7 @@ def terms_page():
 @app.get("/google04b32a8a64e013c4.html")
 def google_site_verify():
     return FileResponse("app/static/google04b32a8a64e013c4.html")
+
+@app.get("/landing")
+def landing_page():
+    return FileResponse("app/static/landing.html")
