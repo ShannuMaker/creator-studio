@@ -1054,3 +1054,7 @@ def privacy_page():
 @app.get("/terms")
 def terms_page():
     return FileResponse("app/static/terms.html")
+
+@app.get("/google04b32a8a64e013c4.html")
+def google_site_verify():
+    return FileResponse("app/static/google04b32a8a64e013c4.html")
