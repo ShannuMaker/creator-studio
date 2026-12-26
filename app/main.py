@@ -1046,3 +1046,11 @@ async def asset_links():
             }
         }
     ])
+
+@app.get("/privacy")
+def privacy_page():
+    return FileResponse("app/static/privacy.html")
+
+@app.get("/terms")
+def terms_page():
+    return FileResponse("app/static/terms.html")
